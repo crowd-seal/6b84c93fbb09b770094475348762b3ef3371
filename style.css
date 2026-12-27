@@ -1,0 +1,120 @@
+#michi-phone{--paper:light-dark(#fffefa,#172222);--ink:light-dark(#1b302f,#eff6f3);--grey:light-dark(#687775,#a8b8b5);--line:light-dark(#e6eae6,#344342);--a:light-dark(#087567,#7bd8c2);--button:#086f62;--soft:light-dark(#e1f2ec,#26423d);--radius:16px;--bg:light-dark(#f1f4f0,#243130);--sheet:url(coast.webp);--map:url(map.webp);position:relative;width:min(100%,407px);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);box-shadow:0 8px 30px #142c361c,0 0 0 1px #85958f40;border-radius:34px;overflow:hidden;container-type:inline-size;text-align:left;isolation:isolate}
+#michi-phone *{box-sizing:border-box}
+#michi-phone :is(h1,h2,h3,p){font:inherit;letter-spacing:normal;margin:0;color:inherit}
+#michi-phone button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0;font:inherit;border:none;color:inherit;appearance:none;background:none;text-align:inherit;transition:opacity .15s;cursor:pointer}
+#michi-phone button:active{opacity:.72}
+#michi-phone button:disabled{opacity:.3;cursor:default}
+#michi-phone svg{display:block;flex:none}
+#michi-phone .row{display:flex;align-items:center;gap:8px}
+#michi-phone .spread{justify-content:space-between}
+#michi-phone .status{display:flex;padding:13px 25px 0;font:600 14px/17px Arial;align-items:center;justify-content:space-between;position:relative;z-index:2;pointer-events:none}
+#michi-phone .homebar{margin:10px auto 8px;width:31%;height:4px;background:currentColor;border-radius:10px}
+#michi-phone .hero{position:relative;isolation:isolate;background:#316865;color:white;height:clamp(214px,58cqw,245px);overflow:hidden}
+#michi-phone .hero .bg,#michi-phone .photo{overflow:hidden;display:block;position:relative;background:var(--bg);border-radius:var(--radius)}
+#michi-phone .hero .bg{position:absolute;inset:0;border-radius:0;z-index:-2;width:100%;height:100%}
+#michi-phone .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#11364342,transparent 34%,#0b202529 50%,#061e28d9);pointer-events:none;z-index:-1}
+#michi-phone .slice{position:absolute;display:block;inset:-1.5%;background-image:var(--sheet);background-size:200% 300%;background-position:var(--px) var(--py)}
+#michi-phone .frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;width:auto;min-width:100%;aspect-ratio:2.25;display:block}
+#michi-phone .pic{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+#michi-phone .covernav{padding:10px 17px}
+#michi-phone .glass{border-radius:25px;background:#18333259;color:white;backdrop-filter:blur(10px);height:36px;min-width:36px;padding:0 11px 0 6px;gap:2px;font-size:13px;font-weight:500;box-shadow:inset 0 0 0 .8px #ffffff42}
+#michi-phone .circle{width:36px;padding:0}
+#michi-phone .caption{position:absolute;left:21px;right:17px;bottom:26px;pointer-events:none}
+#michi-phone h1{font-size:clamp(24px,7.3cqw,31px);line-height:1.28;letter-spacing:.04em;font-weight:680;overflow-wrap:anywhere}
+#michi-phone .caption .meta{font-size:12px;margin-top:9px;font-variant-numeric:tabular-nums;gap:6px;flex-wrap:wrap}
+#michi-phone .meta i{width:3px;height:3px;border-radius:50%;background:#ffffffbd;margin:0 2px}
+#michi-phone .sheet{position:relative;background:var(--paper);margin-top:-14px;border-radius:21px 21px 0 0;padding:0 16px}
+#michi-phone .tabs{display:flex;align-items:center;justify-content:space-around;height:57px;gap:6px}
+#michi-phone .tabs button{color:var(--grey);height:100%;position:relative;flex:1;font-size:14px}
+#michi-phone .tabs .on{color:var(--a);font-weight:650}
+#michi-phone .on:after{content:"";position:absolute;bottom:7px;background:var(--a);height:3px;width:23px;border-radius:8px}
+#michi-phone .map{position:relative;isolation:isolate;aspect-ratio:380/222;background:#a4d7e6 var(--map) center/100% 100%;border-radius:var(--radius);margin:5px 0 0}
+#michi-phone .track{position:absolute;width:100%;height:100%;inset:0}
+#michi-phone .bay{position:absolute;bottom:21%;right:9%;color:#407d93;font-size:11px;letter-spacing:4px}
+#michi-phone .pin{--s:clamp(34px,11cqw,46px);position:absolute;display:grid;justify-items:center;gap:0;left:var(--x);top:var(--y);transform:translate(-50%,calc(-100% - 8px));z-index:2;line-height:1}
+#michi-phone .pin.down{transform:translate(-50%,8px)}
+#michi-phone .pin .photo{height:var(--s);width:var(--s);border-radius:11px;border:2.5px solid white;box-shadow:0 2px 5px #1a384848;transform:rotate(var(--angle))}
+#michi-phone .pin .tag{font-weight:650;font-size:clamp(10px,3cqw,12px);white-space:nowrap;line-height:18px;color:#143a33;text-shadow:1px 1px 1px white,-1px -1px 1px white,1px -1px 1px white,-1px 1px 1px white}
+#michi-phone .pin.down .tag{order:-1}
+#michi-phone .pin:after{content:"";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);width:8px;height:8px;border:2px solid white;background:#087c69;box-shadow:0 1px 3px #18313348;border-radius:50%}
+#michi-phone .down:after{top:-14px;bottom:auto}
+#michi-phone .chosen{z-index:3}
+#michi-phone .chosen:after{background:#ef643c;box-shadow:0 0 0 4px #fa693942}
+#michi-phone .chosen .photo{transform:none;box-shadow:0 0 0 2px #ed6439,0 4px 9px #18313341}
+#michi-phone .chosen .tag{background:#dc512b;text-shadow:none;color:white;border-radius:10px;padding:0 7px;margin:3px 0 5px}
+#michi-phone .credit{position:absolute;right:7px;bottom:4px;font:9px Arial;color:#345d68}
+#michi-phone .credit a{color:inherit;text-decoration:none}
+#michi-phone .info{padding:16px 2px 0}
+#michi-phone .kicker{display:flex;align-items:center;gap:7px;color:var(--a);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+#michi-phone .seq{letter-spacing:.08em;font-size:11px}
+#michi-phone h2{font-size:20px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+#michi-phone h3{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+#michi-phone .info h2{margin-top:2px}
+#michi-phone .arrow{min-width:34px;height:34px;border:1px solid var(--line);border-radius:50%}
+#michi-phone .note{color:var(--grey);font-size:13px;line-height:1.65;margin:6px 0 11px;overflow-wrap:anywhere;white-space:pre-wrap}
+#michi-phone .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#michi-phone .photos .photo{width:100%;height:clamp(88px,26cqw,106px);border-radius:calc(var(--radius)*.76)}
+#michi-phone .photos .photo:only-child{grid-column:1/-1;height:clamp(115px,34cqw,140px)}
+#michi-phone .primary,#michi-phone .light{font-size:14px;font-weight:600;min-height:44px;border-radius:14px;width:100%;background:var(--button);color:white;padding:0 12px}
+#michi-phone .light{color:var(--a);background:var(--soft)}
+#michi-phone .foot{display:flex;gap:9px;padding:15px 1px 4px}
+#michi-phone .foot>*{flex:1}
+#michi-phone .small{font-size:12px;color:var(--grey)}
+#michi-phone .heading{padding:15px 17px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#michi-phone .heading button{min-width:40px;min-height:38px;color:var(--a)}
+#michi-phone .pad{padding:0 18px 12px}
+#michi-phone .timeline{border-left:1px dashed var(--line);margin:0 0 3px 8px;padding:0 0 0 17px}
+#michi-phone .entry{display:flex;width:100%;position:relative;justify-content:space-between;padding:11px 0;gap:10px}
+#michi-phone .entry:before{position:absolute;content:"";width:9px;height:9px;background:var(--a);box-shadow:0 0 0 4px var(--soft);border-radius:50%;top:17px;left:-22px}
+#michi-phone .entry .photo{width:74px;height:74px;flex:none;border-radius:12px}
+#michi-phone .entry .note{margin:3px 0 0}
+#michi-phone .album .photo{height:clamp(109px,34cqw,139px)}
+#michi-phone .album .photo:nth-child(3n+1){grid-column:1/-1;height:clamp(124px,41cqw,166px)}
+#michi-phone .legend{position:absolute;bottom:0;left:0;width:100%;color:white;font-size:12px;background:linear-gradient(transparent,#081b25a6);padding:18px 11px 8px;overflow-wrap:anywhere}
+#michi-phone .edit{background:var(--bg);padding:14px;border-radius:16px}
+#michi-phone .field{min-width:0;flex:1;display:block;color:var(--grey);font-size:13px;font-weight:500;margin:0 0 14px}
+#michi-phone :is(input,textarea,select){appearance:none;display:block;width:100%;min-width:0;max-width:100%;margin:5px 0 0;line-height:1.4;font-family:inherit;font-size:16px;font-weight:400;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:11px;min-height:43px;padding:9px;resize:vertical}
+#michi-phone input[type=date]{font-size:14px;padding:6px}
+#michi-phone .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 14px}
+#michi-phone .thumbs .photo,#michi-phone .upload{width:67px;height:67px;border-radius:11px;position:relative}
+#michi-phone .remove{position:absolute;top:1px;right:1px;border-radius:50%;background:#142c36bc;color:white;width:24px;height:24px}
+#michi-phone .upload{background:var(--soft);color:var(--a);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-size:12px}
+#michi-phone .upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#michi-phone .upload:focus-within{outline:2px solid var(--a)}
+#michi-phone .error{color:light-dark(#b34426,#ff9772);font-size:13px}
+#michi-phone .viewer{background:#101b20;color:white}
+#michi-phone .viewer .photo{width:100%;aspect-ratio:2.2;border-radius:0}
+#michi-phone .viewer .pic{object-fit:contain}
+#michi-phone .viewer .photo:has(.pic){aspect-ratio:4/5}
+#michi-phone .viewer .heading button{color:white}
+#michi-phone .viewer .pad{padding:20px}
+#michi-phone .viewer .note,#michi-phone .viewer .small{color:#c0d4d9}
+#michi-phone .viewer .arrow{border-color:#ffffff50}
+#michi-phone .strip{display:flex;gap:5px;padding:20px 0 4px;flex-wrap:wrap}
+#michi-phone .strip .photo{width:42px;height:42px;aspect-ratio:1;border-radius:6px}
+#michi-phone .current{box-shadow:0 0 0 2px currentColor}
+#michi-phone .mini{font-size:13px;color:var(--a);min-height:34px;font-weight:550}
+#michi-phone .trip{display:block;width:100%;margin:0 0 16px}
+#michi-phone .trip .photo{width:100%;aspect-ratio:2.15;margin-bottom:8px}
+#michi-phone .empty{padding:32px 0;color:var(--grey);text-align:center}
+#michi-phone .pathrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+#michi-phone .pathrow button{padding:7px 10px;background:var(--bg);border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+#michi-phone .pathrow .active{background:var(--button);color:white}
+#michi-phone .pick{display:block;width:100%;cursor:crosshair}
+#michi-phone .spot{width:14px;height:14px;border-radius:50%;background:#ef643c;box-shadow:0 0 0 3px white,0 1px 9px #33505088;position:absolute;transform:translate(-50%,-50%)}
+#michi-phone .pin.chosen:not(.down) .tag{margin:2px 0}
+#michi-phone .pin:not(.down){transform:translate(-50%,calc(-100% - 6px))}
+#michi-phone .pin:not(.down):after{bottom:-12px}
+#michi-phone .pin:not(.down) .photo{--s:clamp(28px,10cqw,42px)}
+#michi-phone .map .credit{font-size:clamp(7px,2.15cqw,9px)}
+#michi-phone .pin.down .photo{--s:clamp(26px,10.5cqw,43px)}
+#michi-phone .pin.down.chosen .tag{margin:2px 0 4px}
+#michi-phone .pin .tag{max-width:25cqw;overflow:hidden;text-overflow:ellipsis}
+#michi-phone .pin.simple{background:var(--button);color:white;min-height:23px;min-width:23px;border-radius:16px;box-shadow:0 0 0 2px white}
+#michi-phone .pin.simple.chosen{background:#dc512b}
+#michi-phone .pin.simple:after{display:none}
+#michi-phone .pin.simple{transform:translate(-50%,-50%)}
+#michi-phone .pin.simple:not(.down){transform:translate(-50%,-50%)}
+#michi-phone .field input{font-family:inherit;line-height:1.35}
+#michi-phone .field input[type=date]{font-size:clamp(12px,3.7cqw,15px)}
+@container (max-width:350px){#michi-phone .sheet{padding:0 11px}#michi-phone .caption{left:15px}#michi-phone .caption .meta{gap:4px;font-size:11px}#michi-phone .edit{padding:10px}#michi-phone .pad{padding-inline:12px}#michi-phone .pin .tag{line-height:16px}}

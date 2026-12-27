@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>沿途</title>
+  <defs>
+    <linearGradient id="sky" x2=".18" y2="1">
+      <stop stop-color="#077872"/>
+      <stop offset=".54" stop-color="#41b9a6"/>
+      <stop offset="1" stop-color="#c5edbf"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".7" cy=".35" r=".44">
+      <stop stop-color="#ffed9d" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#ffed9d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2=".3" y2="1">
+      <stop stop-color="#ffe48a"/>
+      <stop offset="1" stop-color="#ff9849"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".8" y2=".55">
+      <stop stop-color="#8cddbc"/>
+      <stop offset="1" stop-color="#d6f1bb"/>
+    </linearGradient>
+    <linearGradient id="hills" x1=".02" y1="0" x2=".84" y2=".45">
+      <stop stop-color="#44bba0"/>
+      <stop offset="1" stop-color="#098378"/>
+    </linearGradient>
+    <linearGradient id="valley" x1=".15" y1=".08" x2=".46" y2=".98">
+      <stop stop-color="#068878"/>
+      <stop offset="1" stop-color="#004b50"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#ffda93"/>
+      <stop offset=".78" stop-color="#fff8da"/>
+      <stop offset="1" stop-color="#fffdf4"/>
+    </linearGradient>
+    <linearGradient id="pin" x2=".24" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff7da"/>
+    </linearGradient>
+    <linearGradient id="eye" x2=".24" y2="1">
+      <stop stop-color="#03635f"/>
+      <stop offset="1" stop-color="#159990"/>
+    </linearGradient>
+    <path id="marker" d="M177 79a92 92 0 0 1 92 92c0 54-51 113-83 146q-9 9-18 0c-32-33-83-92-83-146a92 92 0 0 1 92-92Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h512v512H0z"/>
+  <path fill="url(#glow)" d="M0 0h512v512H0z"/>
+  <circle cx="351" cy="142" r="56" fill="url(#sun)"/>
+  <path fill="url(#ridge)" d="M0 299 95 208l108 57 81-59q15-12 31 0l79 57 118-36v285H0Z"/>
+  <path fill="url(#hills)" d="M0 212q55 4 126 47c98 60 163 51 283-14q66-36 103-41v308H0Z"/>
+  <path fill="url(#valley)" d="M0 363c85-68 148-84 269-68 96 13 158-51 243-46v263H0Z"/>
+  <path fill="url(#road)" d="M149 512c-43-109 171-125 197-166 11-18-18-36-58-49 71 10 116 35 91 66-29 37-161 74-85 149Z"/>
+  <use href="#marker" transform="translate(0 6)" fill="#00524e" opacity=".18"/>
+  <use href="#marker" fill="url(#pin)"/>
+  <circle cx="177" cy="171" r="43" fill="url(#eye)"/>
+</svg>

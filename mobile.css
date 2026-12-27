@@ -1,0 +1,107 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:light-dark(#edf2f0,#0e1616);-webkit-text-size-adjust:100%}
+body.busy main{pointer-events:none;opacity:.78}
+#michi-phone{width:100%;max-width:550px;margin:auto;border-radius:0;min-height:100svh;box-shadow:0 0 44px #102d2511;font-size:16px;overflow:clip}
+#michi-screen{min-height:100svh;padding:0 0 max(16px,env(safe-area-inset-bottom))}
+#michi-phone :is(button,input,textarea){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#michi-phone .safe{height:env(safe-area-inset-top)}
+#michi-phone .hero{height:auto;min-height:calc(clamp(210px,58cqw,304px) + env(safe-area-inset-top));display:flex;flex-direction:column}
+#michi-phone .caption{position:relative;margin-top:auto;inset:auto;padding:38px 20px 29px}
+#michi-phone .caption h1{text-wrap:balance}
+#michi-phone .covernav{padding:15px 16px}
+#michi-phone .glass{min-height:40px;background:#0e353967;font-size:14px}
+#michi-phone .startNew{padding:0 13px;margin-left:auto;gap:5px}
+#michi-phone .circle{width:40px}
+#michi-phone .tabs button{font-size:15px}
+#michi-phone .field,#michi-phone .note{font-size:14px}
+#michi-phone .kicker,#michi-phone .seq{font-size:13px}
+#michi-phone .arrow{width:40px;height:40px}
+#michi-phone .heading{padding:14px 16px}
+#michi-phone .primary,#michi-phone .light{min-height:48px;font-size:15px}
+#michi-phone .hero:not(:has(.bg)),#michi-phone .placeholder{background:linear-gradient(135deg,#54ac98,#065951);color:white}
+#michi-phone .splash{padding-top:64px;text-align:center}
+#michi-phone .splash img{border-radius:22px;width:90px}
+#michi-phone .heading .mini{font-size:15px}
+#michi-phone .tools{gap:10px;margin:0 0 20px}
+#michi-phone .tools>*{flex:1}
+#michi-phone .photo.placeholder{display:grid;place-items:center}
+#michi-phone .trip{margin-bottom:24px}
+#michi-phone .firstTrip{position:relative;overflow:hidden;border-radius:20px;margin:0 0 16px;isolation:isolate;color:white}
+#michi-phone .firstTrip .photo{height:clamp(220px,65cqw,310px);background:#316865}
+#michi-phone .introText{position:absolute;inset:auto 0 0;padding:65px 18px 20px;background:linear-gradient(transparent,#0a2939e3)}
+#michi-phone .introText h2{font-size:30px;letter-spacing:.1em;margin:0 0 5px}
+#michi-phone .introText p{font-size:14px;line-height:1.65}
+#michi-phone .pad>.primary+.tools{margin:10px 0 16px}
+#michi-phone .sampleLink{display:flex;width:100%;min-height:50px;font-size:14px;color:var(--a);border-top:1px solid var(--line);gap:7px}
+#michi-phone .trip h3{font-size:18px}
+#michi-phone .danger{color:light-dark(#b0402c,#ffa291);min-height:48px;width:100%;font-size:14px}
+#michi-phone .search{align-items:flex-start}
+#michi-phone .search button{width:auto;flex:none;min-height:44px;margin-top:25px}
+#michi-phone .search .field{margin:0 0 7px}
+#michi-phone .providerRow{font-size:14px;color:var(--grey);margin-bottom:7px}
+#michi-phone .mapProviders{display:flex;padding:3px;border-radius:13px;background:var(--line)}
+#michi-phone .mapProviders button{padding:0 12px;min-height:38px;font-size:14px;border-radius:10px}
+#michi-phone .mapProviders button[aria-pressed=true]{background:var(--paper);color:var(--a);font-weight:600;box-shadow:0 1px 4px #14342b1c}
+#michi-phone #placeName{margin:0 0 10px}
+#michi-phone .searchModes .primary{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;flex:1.45}
+#michi-phone .searchModes .light{flex:1}
+#michi-phone .searchModes>*{white-space:nowrap}
+#michi-phone #handoff summary{font-size:14px;color:var(--a);padding:11px 0 6px;cursor:pointer}
+#michi-phone #handoff .contact{margin:0 0 6px}
+#michi-phone #handoff .light{flex:none;width:auto;min-height:44px}
+#michi-phone #handoff textarea{min-width:0;resize:vertical}
+#michi-phone #shareHint:not(:empty){font-size:13px;color:var(--a);margin:5px 0}
+#michi-phone .savedLink{display:inline-flex;gap:5px;align-items:center;text-decoration:none;color:var(--a);min-height:40px;font-weight:600;font-size:14px}
+#michi-phone .info .savedLink{margin:0 0 8px}
+#michi-phone .searchResults:not(:empty){margin-top:10px}
+@media(max-width:350px){#michi-phone .searchModes>*{font-size:13px;padding:0 6px}#michi-phone .searchModes{gap:5px}}
+#michi-phone .field input[type=date],#michi-phone .field input[type=time]{height:45px;font-size:16px;padding:5px}
+#michi-phone .edit textarea{line-height:1.5}
+#michi-phone .field{margin:0 0 12px}
+#michi-phone .edit{padding:14px 12px 8px}
+#michi-phone .edit .upload{width:76px;height:76px}
+#michi-phone .edit .remove{width:29px;height:29px}
+#michi-phone .thumbs .photo{width:76px;height:76px}
+#michi-phone .viewer{display:flex;flex-direction:column}
+#michi-phone .viewer>.photo{height:clamp(230px,52svh,680px);background:#0d181b;aspect-ratio:auto}
+#michi-phone .viewer>.photo .frame{height:auto;width:100%;aspect-ratio:2.25;overflow:hidden}
+#michi-phone .strip .photo{height:48px;width:48px}
+#michi-phone .viewer .pad{margin-top:auto}
+#michi-phone .contact{font-size:13px;line-height:1.7;color:var(--grey);margin:8px 0 14px}
+#michi-phone .searchResults button{display:block;text-align:left;background:var(--paper);padding:9px 12px;border-radius:12px;width:100%;margin-bottom:4px;font-size:14px}
+#michi-phone .mapwrap{position:relative;z-index:0;isolation:isolate;margin:6px 0 10px}
+#michi-phone .geo{width:100%;height:clamp(240px,62cqw,346px);border-radius:16px;background:#badde9;z-index:0}
+#michi-phone .overview .geo{height:clamp(300px,56svh,620px)}
+#michi-phone .leaflet-control a{color:#21554f}
+#michi-phone .leaflet-control-zoom a{font-family:Arial,sans-serif;font-size:20px}
+#michi-phone .leaflet-control-attribution{font-size:10px;background:#ffffffe8}
+#michi-phone .leaflet-marker-icon{background:none;border:0}
+#michi-phone .geo .location-dot{background:#df592b;border:3px solid white;border-radius:50%;box-shadow:0 2px 7px #2345}
+#michi-phone .leaflet-control-zoom{border:none;overflow:hidden;border-radius:11px;box-shadow:0 1px 5px #14382e22}
+#michi-phone .fit{position:absolute;z-index:2;top:10px;right:10px;background:white;color:#126658;box-shadow:0 1px 6px #16273236;width:38px;height:38px;border-radius:11px}
+#michi-phone .flag{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;top:0;transform:translate(-50%,-100%);gap:3px;cursor:pointer;--mark:#087664}
+#michi-phone .flag.selected{--mark:#d7522e}
+#michi-phone .flag .photo{width:42px;height:42px;border-radius:10px;border:2px solid white;box-shadow:0 1px 6px #10273742}
+#michi-phone .flag strong{max-width:98px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:2px 7px;background:var(--mark);font:600 12px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:white;border-radius:9px}
+#michi-phone .flag:after{content:"";position:relative;top:5px;width:10px;height:10px;border-radius:50%;background:var(--mark);border:2px solid white;box-shadow:0 1px 5px #14382e66;margin-top:-5px}
+#michi-phone .offline{font-size:12px;background:var(--bg);padding:7px 10px;border-radius:10px;color:var(--grey);margin-top:5px}
+#michi-phone .coords{margin:8px 0}
+#michi-phone .coords summary{font-size:13px;min-height:30px;color:var(--a);cursor:pointer}
+#michi-phone .tools-box{margin:14px 0}
+#michi-phone .file{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#michi-phone .file input{position:absolute;opacity:0;inset:0;height:100%;margin:0;cursor:pointer}
+#michi-phone .backup-link{display:block;padding:14px 10px;color:var(--a);text-align:center;font-weight:600}
+#michi-phone .switch input{appearance:auto;width:20px;min-height:20px;height:20px;accent-color:var(--button);padding:0;margin:0}
+#michi-phone .switch{font-size:15px;font-weight:550}
+#michi-phone .entry .note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#michi-phone .pathrow{padding:5px 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+#michi-phone .pathrow button{min-height:37px;flex:none;max-width:170px}
+#michi-phone .selectedInfo{padding-top:6px}
+#michi-phone .info .note{font-size:14px}
+#michi-phone .info .row>div:first-child{min-width:0}
+#michi-phone .row .row{flex-shrink:0}
+#snack{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));max-width:min(90vw,480px);width:max-content;background:#183731;color:white;font-size:14px;line-height:1.6;border-radius:16px;padding:12px 18px;box-shadow:0 3px 18px #12252530;pointer-events:none}
+@media(min-width:620px){#michi-phone{margin:20px auto;border-radius:26px;min-height:calc(100svh - 40px)}#michi-screen{min-height:calc(100svh - 40px)}}
+@media(display-mode:standalone){#michi-screen:not(.viewer):not(:has(.hero))>.safe{background:var(--button)}}
+@media(max-width:365px){#michi-phone .edit .row:has(input[type=date]){display:block}#michi-phone .heading h1{font-size:23px}#michi-phone .primary,#michi-phone .light{font-size:14px}}
