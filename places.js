@@ -1,10 +1,12 @@
 import {validPos} from './store.js'
 let map,pin,layer,observer
-export const onlineMaps=()=>localStorage.getItem('onlineMaps')==='on'
+let enabled=false
+export const onlineMaps=()=>enabled
+export function setOnlineMaps(value){enabled=!!value}
 export function unmount(){
  observer?.disconnect()
  map?.remove()
- map=pin=layer=null
+ map=pin=layer=observer=null
 }
 const arc=(point,ref)=>{
  const [lat,lon]=point
@@ -23,7 +25,7 @@ function base(element){
  const hint=element.parentNode.querySelector('.offline')
  if(onlineMaps()&&navigator.onLine){
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-   maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',updateWhenIdle:true,keepBuffer:1
+   referrerPolicy:'no-referrer',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',updateWhenIdle:true,keepBuffer:1
   })
   tiles.on('tileerror',()=>{hint.hidden=false})
   tiles.on('tileload',()=>{hint.hidden=true})
@@ -95,11 +97,11 @@ export function picker(element,current,last,change){
 export async function searchPlaces(query,signal){
  const uri=new URL('https://photon.komoot.io/api/')
  uri.searchParams.set('q',query);uri.searchParams.set('limit','6')
- const r=await fetch(uri,{signal,credentials:'omit'})
+ const r=await fetch(uri,{signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})
  if(!r.ok)throw Error('地点搜索暂不可用')
  const {features}=await r.json()
  return features.map(({geometry,properties:p})=>({
   pos:geometry.coordinates.slice(0,2).reverse(),
   label:[...new Set([p.name,p.city,p.state,p.country].filter(Boolean))].join(' · ')
- })).filter(item=>item.label&&validPos(item.pos))
+ })).filter(item=>item.label&&item.label.length<300&&validPos(item.pos))
 }

@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="yantu-version" content="1.3.1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; object-src 'none'; base-uri 'none'">
+<meta name="yantu-version" content="1.4.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io/api/; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#086f62">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,13 +21,14 @@
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="privacy.css">
 <title>沿途 · 旅行手记</title>
 </head>
 <body>
 <main id="michi-phone"><div id="michi-screen"><p class="empty">正在打开沿途…</p></div></main>
 <div role="status" id="snack" hidden></div>
-<script src="vendor/leaflet.js"></script>
-<script src="vendor/jszip.min.js"></script>
-<script type="module" src="app.js"></script>
+<script src="vendor/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="vendor/jszip.min.js" integrity="sha256-rMfkFFWoB2W1/Zx+4bgHim0WC7vKRVrq6FTeZclH1Z4="></script>
+<script type="module" src="gate.js" integrity="sha256-yV1uQDrGPL27CEDfdYxveqi1WP+Tb0OSmEqz6M/tICM="></script>
 </body>
 </html>

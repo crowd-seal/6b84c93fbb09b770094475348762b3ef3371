@@ -1,6 +1,19 @@
 
-const root=document.getElementById('michi-phone'),screen=document.getElementById('michi-screen')
-const icons={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',edit:'M14 5l5 5M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z',map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',diary:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M4 18q1-1 3-1h12M8 7h7M8 11h4',photo:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 3 3 4-5 6 7M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18',add:'M12 4v16M4 12h16',close:'M5 5l14 14M19 5L5 19',loc:'M19.5 10C19.5 15 12 22 12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',route:'M4 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 6h7a3 3 0 1 1 0 6H7a3 3 0 1 0 0 6h7'}
+import {compress,previews,uid,backup,restoreBackup,validPos,MAX_PHOTO_EDGE} from './store.js'
+import {plot,picker,unmount,selectPosition,searchPlaces,onlineMaps,setOnlineMaps} from './places.js'
+import {appleSearch,baiduSearch,mapLink,mapName,parseShare} from './map-links.js'
+import {unpack} from './vault.js'
+export async function mount(screen,vault,signal,lock,askPassword){
+const pending=new Map(),showImages=previews(vault,pending,signal)
+const commit=(trips,uploads=pending)=>vault.commit(trips,uploads)
+const readHandoff=()=>vault.draft()
+let savingDraft=Promise.resolve()
+function saveHandoff(form){
+ const captured=new Map(pending)
+ savingDraft=savingDraft.catch(()=>{}).then(()=>vault.saveDraft(form,captured))
+ return savingDraft
+}
+const icons={lock:'M6 10V7a6 6 0 0112 0v3M4 10h16v11H4zM12 14v3',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',edit:'M14 5l5 5M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z',map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',diary:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M4 18q1-1 3-1h12M8 7h7M8 11h4',photo:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 3 3 4-5 6 7M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18',add:'M12 4v16M4 12h16',close:'M5 5l14 14M19 5L5 19',loc:'M19.5 10C19.5 15 12 22 12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',route:'M4 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 6h7a3 3 0 1 1 0 6H7a3 3 0 1 0 0 6h7'}
 const I=(key,w=18)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[key]+'"/></svg>'
 const status='<div class="safe"></div>'
 const esc=x=>String(x??'').replace(/[&<>"']/g,a=>'&#'+a.charCodeAt(0)+';')
@@ -49,7 +62,7 @@ function summary(){
 }
 function detail(){
  const pics=all(), cover=trip.cover??pics[0]?.p
- let hero='<div class="hero">'+status+(cover!=null?b('zoom:'+Math.max(0,pics.findIndex(e=>e.p===cover)),image(cover),'bg','放大封面'):'')+'<div class="row spread covernav">'+b('list',I('back')+ '旅程','glass','我的旅程')+(isDemo(trip)?b('new',I('add',15)+'新建旅行','glass startNew'):'')+b('editTrip',I('edit',17),'glass circle','编辑旅行')+'</div><div class="caption"><h1>'+esc(trip.name)+'</h1><div class="row meta">'+I('calendar',14)+dates(trip)+'<i></i>'+trip.stops.length+' 站<i></i>'+pics.length+' 张照片</div></div></div>'
+ let hero='<div class="hero">'+status+(cover!=null?b('zoom:'+Math.max(0,pics.findIndex(e=>e.p===cover)),image(cover),'bg','放大封面'):'')+'<div class="row spread covernav">'+b('list',I('back')+ '旅程','glass','我的旅程')+(isDemo(trip)?b('new',I('add',15)+'新建旅行','glass startNew'):'')+b('lock',I('lock',17),'glass circle','立即上锁')+b('editTrip',I('edit',17),'glass circle','编辑旅行')+'</div><div class="caption"><h1>'+esc(trip.name)+'</h1><div class="row meta">'+I('calendar',14)+dates(trip)+'<i></i>'+trip.stops.length+' 站<i></i>'+pics.length+' 张照片</div></div></div>'
  let tabs='<div class="tabs">'+['路线','时间线','相册'].map((t,i)=>b('tab:'+i,I(['map','diary','photo'][i],17)+t,tab===i?'on':'','','aria-pressed="'+(tab===i)+'"')).join('')+'</div>'
  let content=route()+summary()
  if(tab===1&&trip.stops.length)content='<div class="timeline">'+trip.stops.map((s,i)=>b('select:'+i,'<div><div class="kicker">'+day(s.date)+' · '+s.time+'</div><h3>'+esc(s.name)+'</h3><p class="note">'+esc(s.note)+'</p></div>'+(s.pics.length?'<span class="photo">'+image(s.pics[0])+'</span>':''),'entry')).join('')+'</div>'
@@ -69,28 +82,26 @@ function editTrip(){
 function thumbnails(){
  return draft.pics.map((p,i)=>'<span class="photo">'+image(p)+b('remove:'+i,I('close',14),'remove','移除照片')+'</span>').join('')+'<label class="upload">'+I('photo',21)+'选照片<input type="file" accept="image/*" multiple aria-label="选择照片"></label>'
 }
-import {openJournal,commit,compress,pending,uid,showImages,backup,restoreBackup,validPos,MAX_PHOTO_EDGE} from './store.js'
-import {plot,picker,unmount,selectPosition,searchPlaces,onlineMaps} from './places.js'
-import {readHandoff,saveHandoff} from './store.js'
-import {appleSearch,baiduSearch,mapLink,mapName,parseShare} from './map-links.js'
+
 const $=selector=>screen.querySelector(selector)
 let toastTimer,working=false,searchRequest,results=[],download
 function toast(text,duration=3300){
+ if(signal.aborted)return
  const node=document.querySelector('#snack')
  clearTimeout(toastTimer);node.hidden=false;node.textContent=text
  toastTimer=setTimeout(()=>node.hidden=true,duration)
 }
 function report(error){
- console.error(error)
+ if(signal.aborted)return
  const text=error.name==='QuotaExceededError'?'设备空间不足，未保存。请先备份并释放空间。':error.message||'操作失败，请重试'
  if($('.error'))$('.error').textContent=text
  toast(text,5000)
 }
 async function run(fn){
- if(working)return
+ if(working||signal.aborted)return
  working=true;document.body.classList.add('busy')
  try{await fn()}catch(error){report(error)}
- finally{working=false;document.body.classList.remove('busy')}
+ finally{working=false;if(!signal.aborted)document.body.classList.remove('busy')}
 }
 const mapBox=(fit=false)=>'<div class="mapwrap"><div class="geo" aria-label="地图"></div>'+(fit?'<button type="button" class="fit" aria-label="显示整条路线">'+I('route',21)+'</button>':'')+'<div class="offline" hidden>离线轮廓图 · 可在「数据与备份」开启街道底图</div></div>'
 function pathRow(list){
@@ -115,8 +126,9 @@ function library(){
  const intro='<div class="firstTrip"><div class="photo">'+image(0)+'</div><div class="introText"><h2>沿途</h2><p>记下出发的日子，给第一站留一张照片。</p></div></div>'+
   b('new',I('add',18)+'记录第一趟旅行','primary')
  const sample=demo?b('open:'+trips.indexOf(demo),I('diary',17)+'查看示例 · 镰仓，向海而行','sampleLink'):''
- return status+'<div class="heading"><h1>我的旅程</h1>'+(list.length?b('new',I('add')+'新建旅行','mini'):'')+'</div><div class="pad">'+
+ return status+'<div class="heading"><h1>我的旅程</h1>'+b('lock',I('lock',17)+'上锁','mini','立即上锁')+(list.length?b('new',I('add')+'新建旅行','mini'):'')+'</div><div class="pad">'+
   (list.length?'':intro)+'<div class="row tools">'+b('world',I('map')+'足迹地图','light')+b('settings',I('diary')+'数据与备份','light')+'</div>'+
+  (list.length&&vault.reminderDue?b('settings','请另存一份加密备份 →','sampleLink'):'')+
   (list.length?cards(list):'')+sample+'</div>'
 }
 function world(){
@@ -125,9 +137,11 @@ function world(){
 }
 function settings(){
  const mine=ownTrips()
+ const usage=vault.bytes<1048576?Math.ceil(vault.bytes/1024)+' KB':(vault.bytes/1048576).toFixed(1)+' MB'
+ const reminder=mine.length?'<p class="contact">'+(vault.reminderDue?'建议现在备份。':'')+'确认文件已保存后，可将下次应用内提醒推迟 7 天。</p>'+b('remind','已另存备份，7 天后提醒','mini'):''
  const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
  const install=standalone?'':'<h3>安装到 iPhone</h3><p class="contact">用 Safari 打开本页，轻点分享，选「添加到主屏幕」，开启「作为网页 App 打开」后添加。首次从图标打开时请保持联网。进入「数据与备份」确认已启用离线启动后再断网。</p>'
- return titlebar('数据与备份','list')+'<div class="pad"><div class="edit"><h3>这台设备上的沿途</h3><p class="contact">'+mine.length+' 趟旅行 · '+mine.flatMap(t=>t.stops.flatMap(s=>s.pics)).length+' 张照片 · 不含未改动的示例</p><p class="contact">旅程和照片保存在当前应用的本地空间，不会随网页一起公开。其他人打开同一网址时看不到你保存在本机的记录。Safari 网页和主屏幕 App 各自存储。建议先添加到主屏幕，再从图标进入记录。</p><p class="contact">换手机、删除应用或设备空间不足时，记录可能丢失。请定期把 ZIP 存到「文件」或 iCloud 云盘。备份未加密，包含地点和照片，请妥善保管。</p>'+b('export','备份我的旅程','primary','',mine.length?'':'disabled')+'<div id="out"></div><div class="tools-box"><label class="light file">导入备份<input type="file" accept=".zip,application/zip" id="restore"></label></div><p class="contact">导入将新增旅行副本，不覆盖原记录。请只选择自己导出的备份。</p><div class="error" role="alert"></div></div><div class="edit tools-box"><label class="row switch"><input type="checkbox" id="online" '+(onlineMaps()?'checked':'')+'>使用在线街道底图</label><p class="contact">默认使用离线轮廓图。开启后，OpenStreetMap 将收到所浏览区域的地图请求。外部搜索默认打开苹果地图，也可切换到百度地图。只有点搜索时才会把地名传给所选地图。「应用内搜索」把地名发给 Photon。关闭底图后仍可主动搜索，也可手填坐标。</p><p class="contact">路线按到达时间连接标记点，不代表实际道路。离线地图来自 Natural Earth，镰仓为示例旅行。</p></div>'+install+'<h3>沿途 · 1.3.1</h3><p id="cache" class="contact"></p></div>'
+ return titlebar('数据与备份','list')+'<div class="pad"><div class="edit"><div class="row spread"><h3>本机加密已开启</h3>'+b('lock',I('lock')+'上锁','mini')+'</div><p class="contact">切到后台或 3 分钟无操作后上锁。密码只在本机使用，忘记后无法恢复。</p></div><div class="edit tools-box"><h3>这台设备上的沿途</h3><p class="contact">'+mine.length+' 趟旅行 · '+mine.flatMap(t=>t.stops.flatMap(s=>s.pics)).length+' 张照片 · 不含未改动的示例</p><p class="contact">加密记录和照片约占 '+usage+'，不含临时草稿和程序。</p><p class="contact">旅程和照片保存在当前应用的本地空间，不会随网页一起公开。其他人打开同一网址时看不到你保存在本机的记录。Safari 网页和主屏幕 App 各自存储。建议先添加到主屏幕，再从图标进入记录。</p><p class="contact">删除应用、换机或空间不足可能导致记录丢失。请定期把 .yantu 加密备份另存到「文件」。恢复时需输入导出时的密码。</p>'+b('export','导出加密备份','primary','',mine.length?'':'disabled')+'<div id="out"></div>'+reminder+'<div class="tools-box"><label class="light file">导入备份<input type="file" id="restore"></label></div><p class="contact">支持 .yantu 和旧版沿途 ZIP。导入会新增副本。旧 ZIP 仍是明文，请妥善保管。</p><div class="error" role="alert"></div></div><div class="edit tools-box"><label class="row switch"><input type="checkbox" id="online" '+(onlineMaps()?'checked':'')+'>本次解锁使用在线街道底图</label><p class="contact">默认使用离线轮廓图。开启后，OpenStreetMap 将收到所浏览区域的地图请求。外部搜索默认打开苹果地图，也可切换到百度地图。只有点搜索时才会把地名传给所选地图。「应用内搜索」把地名发给 Photon。关闭底图后仍可主动搜索，也可手填坐标。</p><p class="contact">路线按到达时间连接标记点，不代表实际道路。离线地图来自 Natural Earth，镰仓为示例旅行。</p></div>'+install+'<h3>沿途 · 1.4.0</h3><p id="cache" class="contact"></p></div>'
 }
 function savedLink(link){
  const u=mapLink(link)
@@ -176,7 +190,7 @@ function beforeMapSearch(event){
  $('.searchResults').replaceChildren()
  $('#handoff').open=true
  draft.away=true
- // Use the native link gesture so iOS can open the result without a popup.
+ if(!confirm('将地点名称发送给'+(draft.provider==='baidu'?'百度地图':'苹果地图')+'进行搜索？')){event.preventDefault();return}
  const values=Object.fromEntries(new FormData(input.form))
  saveHandoff({tripId:trip.id,sel,tab,draft:{...draft,...values},lat:$('#lat').value,lng:$('#lng').value})
   .catch(()=>toast('草稿未能暂存，请保留当前页面'))
@@ -196,14 +210,20 @@ function attachResult(){
  updateMapSearch()
 }
 async function resumeStop(){
- const data=await readHandoff()
+ const data=await readHandoff().catch(()=>{if(!signal.aborted)toast('草稿未能恢复，已保存的旅程仍可查看。');return null})
+ if(signal.aborted)return false
  if(!data)return false
  const f=data.form,t=trips.find(item=>item.id===f.tripId)
+ if(f.editTrip){
+  if(!f.draft.create&&!t)return false
+  trip=t;view='editTrip';previous=t?'detail':'library';draft=f.draft;render();toast('已恢复编辑草稿');return true
+ }
  if(!t||!f.draft.add&&t.stops[f.sel]?.id!==f.draft.id)return false
  trip=t;tab=f.tab;sel=f.sel;draft=f.draft;previous='detail';view='stopForm'
  for(const [key,blob] of data.uploads)pending.set(key,blob)
  render()
  $('#lat').value=f.lat;$('#lng').value=f.lng
+ if(f.shareText&&$('#shareText')){$('#shareText').value=f.shareText;$('#handoff').open=true}
  toast('已恢复跳转前的草稿')
  return true
 }
@@ -225,11 +245,13 @@ function inputPos(){
  return pos
 }
 function render(top=true){
+ if(signal.aborted)return
  searchRequest?.abort()
  unmount()
  if(download){URL.revokeObjectURL(download);download=null}
  screen.className=view==='viewer'?'viewer':''
  screen.innerHTML=({detail,library,viewer,editTrip,stopForm,world,settings})[view]()
+ for(const form of screen.querySelectorAll('form')){form.autocomplete='off';form.spellcheck=false}
  if(top)window.scrollTo(0,0)
  if(view==='stopForm'){
   updateMapSearch()
@@ -248,7 +270,7 @@ function render(top=true){
  if(view==='detail'){
   const active=$('.pathrow .active')
   if(active)active.parentNode.scrollLeft=active.offsetLeft-80
-  if(!isDemo(trip))localStorage.setItem('lastTrip',trip.id)
+
  }
  showImages()
 }
@@ -267,7 +289,7 @@ function startStop(add){
  view='stopForm'
 }
 async function persist(next){
- await commit(next)
+ await savingDraft.catch(()=>{});await commit(next)
  trips=next
  pending.clear()
  navigator.storage?.persist?.().catch(()=>{})
@@ -305,6 +327,7 @@ async function saveForm(form){
 async function search(){
  const q=$('[name=name]').value.trim()
  if(!q){toast('先输入地点名称');return}
+ if(!confirm('将地点名称发送给 Photon 进行在线搜索？'))return
  const area=$('.searchResults')
  searchRequest?.abort()
  const req=searchRequest=new AbortController()
@@ -321,6 +344,7 @@ async function act(el){
  const [key,raw]=el.dataset.do.split(':'),i=Number(raw)
  const stay=['tab','pin','step','move','zoom'].includes(key)
  switch(key){
+  case 'lock':lock();return
   case 'tab':tab=i;break
   case 'step':sel=(sel+i+trip.stops.length)%trip.stops.length;break
   case 'move':num=(num+i+all().length)%all().length;break
@@ -337,7 +361,7 @@ async function act(el){
    draft=key==='new'?{name:'',start:today(),end:today(),create:true}:{...trip,create:false}
    break
   case 'edit':case 'add':startStop(key==='add');break
-  case 'cancel':if(draft?.away)await saveHandoff(null);pending.clear();view=previous;draft=null;break
+  case 'cancel':if(view==='stopForm'||view==='editTrip')await saveHandoff(null);pending.clear();view=previous;draft=null;break
   case 'save':return saveForm(el.form)
   case 'remove':pending.delete(draft.pics[i]);draft.pics.splice(i,1);$('.thumbs').innerHTML=thumbnails();showImages();return
   case 'deleteTrip':
@@ -360,19 +384,24 @@ async function act(el){
    const current=draft
    if(!navigator.geolocation){toast('定位不可用，请点选地图');return}
    navigator.geolocation.getCurrentPosition(g=>{
-    if(current!==draft||view!=='stopForm')return
+    if(signal.aborted||current!==draft||view!=='stopForm')return
     const pos=[g.coords.latitude,g.coords.longitude]
     if(validPos(pos))setPosition(pos)
    },()=>toast('未能定位，可点选地图或手填坐标'),{timeout:10000})
    return
   }
+  case 'remind':
+   await vault.commit(trips,pending,Date.now()+7*86400000)
+   if(signal.aborted)return
+   render();toast('7 天后在沿途内提醒你备份');return
   case 'export':{
    toast('正在打包，请稍候…',30000)
-   const blob=await backup(ownTrips())
+   const blob=await backup(ownTrips(),vault)
+   if(signal.aborted)return
    if(download)URL.revokeObjectURL(download)
    download=URL.createObjectURL(blob)
    const link=document.createElement('a')
-   link.href=download;link.download='沿途-'+today()+'.zip';link.textContent='保存 ZIP 到文件 · '+(blob.size/1048576).toFixed(2)+' MB'
+   link.href=download;link.download='沿途-'+today()+'.yantu';link.textContent='保存加密备份 · '+(blob.size/1048576).toFixed(2)+' MB'
    link.className='backup-link'
    $('#out').replaceChildren(link);toast('备份已生成，请点击保存')
    return
@@ -381,6 +410,7 @@ async function act(el){
  render(!stay||key==='zoom')
 }
 screen.addEventListener('click',e=>{
+ if(e.target.closest('.savedLink')&&!confirm('将在外部地图打开此地点链接，是否继续？')){e.preventDefault();return}
  const el=e.target.closest('[data-do]')
  if(el)run(()=>act(el))
 })
@@ -402,16 +432,24 @@ screen.addEventListener('change',e=>{
  if(input.name==='start'&&draft.create&&input.form.elements.end.value===draft.end){
   input.form.elements.end.value=input.value;draft.end=input.value
  }
- if(input.id==='online')localStorage.setItem('onlineMaps',input.checked?'on':'off')
+ if(input.id==='online'){
+  if(input.checked&&!confirm('本次解锁期间将向 OpenStreetMap 请求所浏览区域的地图，是否继续？'))input.checked=false
+  setOnlineMaps(input.checked)
+ }
  if(['lat','lng'].includes(input.id)&&$('#lat').value&&$('#lng').value){
   try{setPosition(inputPos())}catch{toast('请检查坐标范围')}
  }
  if(input.id==='restore'&&input.files[0]){
-  const file=input.files[0];input.value=''
-  if(!confirm('将此备份作为副本导入？原记录会保留。'))return
+  let file=input.files[0];input.value=''
   run(async()=>{
+   if(!/\.zip$/i.test(file.name)){
+    const password=await askPassword()
+    if(!password||signal.aborted)return
+    file=await unpack(file,password)
+   }else if(!confirm('这是未加密的旧版 ZIP。请只导入自己导出的沿途备份。继续？'))return
+   if(signal.aborted||!confirm('导入将新增旅行副本，保留原有记录。继续？'))return
    toast('正在验证并导入…',30000)
-   const added=await restoreBackup(file,trips).catch(err=>{
+   const added=await restoreBackup(file,trips,vault).catch(err=>{
     if(err.name==='QuotaExceededError')throw err
     throw Error('无法导入，请检查备份文件，原记录未改动。')
    })
@@ -423,13 +461,14 @@ screen.addEventListener('change',e=>{
   let failed=0
   for(const [i,file] of files.entries()){
    toast('正在处理照片 '+(i+1)+' / '+files.length,8000)
-   try{const key=uid();pending.set(key,await compress(file));draft.pics.push(key)}catch{failed++}
+   if(signal.aborted)return
+   try{const key=uid(),photo=await compress(file);if(signal.aborted)return;pending.set(key,photo);draft.pics.push(key)}catch{failed++}
   }
   $('.thumbs').innerHTML=thumbnails();showImages()
   toast(failed?failed+' 张照片无法读取，请转换为 JPEG 后重试':'照片已添加，请保存地点',2500)
  })
 })
-document.addEventListener('yantu-images',showImages)
+document.addEventListener('yantu-images',showImages,{signal})
 let touch
 screen.addEventListener('touchstart',e=>{touch=e.touches.length===1&&e.target.closest('.viewer>.photo')?e.touches[0]:null},{passive:true})
 screen.addEventListener('touchend',e=>{
@@ -440,28 +479,30 @@ screen.addEventListener('touchend',e=>{
 })
 function updateCacheStatus(){
  const node=$('#cache')
- if(node)node.textContent=navigator.serviceWorker?.controller?'已启用离线启动。在线街道底图和地点搜索需要联网。':'离线启动尚未就绪，请保持联网。'
+ if(node)node.textContent= navigator.serviceWorker?.controller?'已启用离线启动。在线街道底图和地点搜索需要联网。':'离线启动尚未就绪，请保持联网。'
 }
-if('serviceWorker' in navigator){
- navigator.serviceWorker.addEventListener('controllerchange',updateCacheStatus)
- const failed=()=>toast('离线资源未就绪，请检查网络后重新打开',5500)
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-  const worker=reg.installing
-  if(!worker){if(!reg.active&&!reg.waiting)failed();return}
-  const check=()=>{if(worker.state==='redundant'&&!navigator.serviceWorker.controller)failed()}
-  worker.addEventListener('statechange',check);check()
- }).catch(failed)
-}
-try{
- trips=await openJournal(example)
- const mine=ownTrips()
- trip=mine.find(t=>t.id===localStorage.getItem('lastTrip'))||mine[0]
- if(!await resumeStop()){
-  if(trip)openTrip(trip)
-  else render()
+navigator.serviceWorker?.addEventListener('controllerchange',updateCacheStatus,{signal})
+signal.addEventListener('abort',()=>{
+ searchRequest?.abort();clearTimeout(toastTimer);unmount();setOnlineMaps(false)
+ if(download)URL.revokeObjectURL(download)
+ results=[];trips=[];trip=draft=touch=null
+},{once:true})
+const capture=()=>{
+ if(!working&&draft&&(view==='stopForm'||view==='editTrip')){
+  const form=$('form')
+  if(form){
+   const values=Object.fromEntries(new FormData(form))
+   const snapshot={editTrip:view==='editTrip',tripId:draft.create?undefined:trip?.id,sel,tab,draft:{...draft,...values},lat:$('#lat')?.value,lng:$('#lng')?.value,shareText:$('#shareText')?.value}
+   return saveHandoff(snapshot)
+  }
  }
-}catch(err){
- screen.innerHTML='<div class="pad"><p class="empty">未能打开本地旅行记录。请确认使用普通浏览模式并允许本地存储。</p></div>'
- report(err)
+ return savingDraft
 }
-
+trips=vault.takeBook(example)
+trip=ownTrips()[0]
+if(!await resumeStop()&&!signal.aborted){
+ if(trip)openTrip(trip);else render()
+ if(ownTrips().length&&vault.reminderDue)toast('请前往「数据与备份」另存加密备份。',4200)
+}
+return capture
+}

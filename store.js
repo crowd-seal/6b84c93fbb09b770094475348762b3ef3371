@@ -1,72 +1,6 @@
 import {mapLink} from './map-links.js'
-let db, revision=0
 export const uid=()=>crypto.randomUUID()
-export const pending=new Map()
 const photoKeys=trips=>new Set(trips.flatMap(t=>t.stops.flatMap(s=>s.pics)).filter(p=>typeof p==='string'))
-function read(store,key){
- return new Promise((resolve,reject)=>{
-  const request=db.transaction(store).objectStore(store).get(key)
-  request.onsuccess=()=>resolve(request.result)
-  request.onerror=()=>reject(request.error)
- })
-}
-export async function openJournal(sample){
- db=await new Promise((resolve,reject)=>{
-  const r=indexedDB.open('yantu-journal:'+new URL('./',location.href).pathname,1)
-  r.onupgradeneeded=()=>{r.result.createObjectStore('journal');r.result.createObjectStore('images')}
-  r.onerror=()=>reject(r.error)
-  r.onsuccess=()=>resolve(r.result)
- })
- db.onversionchange=()=>db.close()
- const data=await read('journal','book')
- revision=data?.revision??0
- return data?.trips??sample
-}
-// The handoff stays local, including unsaved JPEGs if iOS discards the page.
-export function saveHandoff(form){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction('journal','readwrite')
-  tx.oncomplete=resolve
-  tx.onabort=()=>reject(tx.error||Error('草稿保存失败'))
-  const store=tx.objectStore('journal')
-  if(form)store.put({form,revision,uploads:[...pending],time:Date.now()},'handoff')
-  else store.delete('handoff')
- })
-}
-export async function readHandoff(){
- const data=await read('journal','handoff')
- if(!data)return null
- if(data.revision!==revision||Date.now()-data.time>86400000){
-  await saveHandoff(null)
-  return null
- }
- return data
-}
-export async function commit(trips,uploads=pending){
- const keys=photoKeys(trips)
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction(['journal','images'],'readwrite')
-  let error
-  tx.onabort=()=>reject(error||tx.error||Error('存储失败，请重试'))
-  tx.oncomplete=()=>{revision++;resolve()}
-  const journal=tx.objectStore('journal'),images=tx.objectStore('images')
-  const r=journal.get('book')
-  r.onsuccess=()=>{
-   try{
-    const old=r.result
-    if((old?.revision??0)!==revision)throw Error('另一个窗口已更新旅程。请刷新后再修改。')
-    const before=photoKeys(old?.trips??[])
-    for(const k of keys)if(!before.has(k)){
-     if(!uploads.has(k))throw Error('照片未就绪，请重新选择')
-     images.add(uploads.get(k),k)
-    }
-    for(const k of before)if(!keys.has(k))images.delete(k)
-    journal.delete('handoff')
-    journal.put({revision:revision+1,trips},'book')
-   }catch(e){error=e;tx.abort()}
-  }
- })
-}
 export const MAX_PHOTO_EDGE=1920
 export async function compress(file){
  const url=URL.createObjectURL(file), img=new Image()
@@ -87,7 +21,8 @@ export async function compress(file){
  }catch{throw Error('部分照片未添加，请改用可打开的 JPEG、PNG 或 HEIC 照片。')}
  finally{URL.revokeObjectURL(url)}
 }
-const photo=k=>pending.get(k)||read('images',k)
+export function previews(vault,pending,signal){
+const photo=k=>pending.get(k)||vault.image(k)
 const urls=new Map()
 const observer=new IntersectionObserver(entries=>{
  for(const {isIntersecting,target} of entries)if(isIntersecting){
@@ -97,7 +32,8 @@ const observer=new IntersectionObserver(entries=>{
   urls.get(key).then(url=>{if(target.isConnected)target.src=url}).catch(()=>target.alt='照片暂不可用')
  }
 },{rootMargin:'360px'})
-export function showImages(){
+function showImages(){
+ if(signal.aborted)return
  observer.disconnect()
  const images=document.querySelectorAll('[data-photo]')
  const keep=new Set()
@@ -106,21 +42,37 @@ export function showImages(){
   urls.delete(key);promise.then(url=>URL.revokeObjectURL(url)).catch(()=>{})
  }
 }
-export async function backup(trips){
+signal.addEventListener('abort',()=>{
+ observer.disconnect()
+ for(const p of urls.values())p.then(url=>URL.revokeObjectURL(url)).catch(()=>{})
+ urls.clear();pending.clear()
+},{once:true})
+return showImages
+}
+export async function backup(trips,vault){
  const zip=new JSZip()
  zip.file('journal.json',JSON.stringify({format:'yantu-v1',trips},null,2))
  for(const key of photoKeys(trips)){
-  const blob=await read('images',key)
+  const blob=await vault.image(key)
   if(!blob)throw Error('照片缺失，未生成不完整的备份')
   zip.file('photos/'+key+'.jpg',blob)
  }
- return zip.generateAsync({type:'blob',compression:'STORE'})
+ return vault.protect(await zip.generateAsync({type:'blob',compression:'STORE'}))
 }
 const invalid=()=>{throw Error('备份不完整或格式不符，原记录未改动')}
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
 export const validPos=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=85.0511&&Math.abs(p[1])<=180
 const name=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n?s:invalid()
-export async function restoreBackup(file,existing){
+export async function restoreBackup(file,existing,vault){
+ // Along the Way exports only uncompressed files. Reject unexpected archives before decoding.
+ const scan=await JSZip.loadAsync(file)
+ const files=Object.values(scan.files)
+ if(!scan.file('journal.json')||files.length>50000)invalid()
+ for(const f of files){
+  if(f.dir)continue
+  if(f.name!=='journal.json'&&!/^photos\/[a-f0-9-]{36}\.jpg$/i.test(f.name))invalid()
+  if(f._data?.compression?.magic!=='\x00\x00'||f._data.compressedSize!==f._data.uncompressedSize||f._data.uncompressedSize>33554432)invalid()
+ }
  const zip=await JSZip.loadAsync(file,{checkCRC32:true})
  const data=JSON.parse(await zip.file('journal.json')?.async('string')||'null')
  if(data?.format!=='yantu-v1'||!Array.isArray(data.trips)||!data.trips.length)invalid()
@@ -154,6 +106,6 @@ export async function restoreBackup(file,existing){
   if(existing.some(old=>old.id===t.id&&JSON.stringify(old)===JSON.stringify(t)))continue
   added.push(copy)
  }
- if(added.length)await commit([...added,...existing],uploads)
+ if(added.length)await vault.commit([...added,...existing],uploads)
  return added
 }
